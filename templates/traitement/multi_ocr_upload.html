@@ -1,0 +1,17 @@
+{% extends "traitement/base.html" %}
+{% block title %}Déposer des documents{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">Déposer plusieurs documents à analyser</h2>
+  <form method="post" enctype="multipart/form-data" class="mb-4">
+    {% csrf_token %}
+    <div class="mb-3">
+      {{ form.files.label_tag }} {{ form.files }}
+    </div>
+    <button type="submit" class="btn btn-primary">Analyser</button>
+  </form>
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+</div>
+{% endblock %}

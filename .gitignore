@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+monenv/
+.venv/
+db.sqlite3
+media/
+staticfiles/
+*.log
+Thumbs.db
+traitement/traitement/trocr_utils.py

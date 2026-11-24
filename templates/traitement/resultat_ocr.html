@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Résultat OCR</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <img src="{% static 'logo.svg' %}" alt="Logo">
+        <h1>Résultat OCR</h1>
+    </div>
+    <div class="container">
+        <div class="form-modern">
+            <p>Voici le résultat de l’analyse du document n°{{ doc_id }}.</p>
+            <!-- Affiche ici le résultat OCR -->
+        </div>
+    </div>
+    <div class="footer">
+        DEVLOPPER PAR HAMZA BOUZIDI
+    </div>
+</body>
+</html>

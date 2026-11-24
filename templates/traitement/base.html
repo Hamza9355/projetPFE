@@ -1,0 +1,281 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Assistant IA Médical{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="bg-images-slideshow">
+        <img src="{% static 'img/img1.jpg' %}" class="bg-slide" style="opacity:1;">
+        <img src="{% static 'img/img2.jpg' %}" class="bg-slide">
+        <img src="{% static 'img/img3.jpg' %}" class="bg-slide">
+        <img src="{% static 'img/img4.jpg' %}" class="bg-slide">
+        <!-- Ajoute ici toutes les images de ton dossier img -->
+    </div>
+    {% block content %}{% endblock %}
+
+    <!-- Chatbot styles and HTML -->
+    <style>
+    #chatbot-fab {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      width: 60px;
+      height: 60px;
+      background: #29a5a9;
+      border-radius: 50%;
+      box-shadow: 0 4px 24px #0002;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    #chatbot-fab:hover { box-shadow: 0 8px 32px #0003; }
+    #chatbot-fab svg { width: 32px; height: 32px; color: #fff; }
+
+    #chatbot-modal {
+      display: none;
+      position: fixed;
+      bottom: 110px;
+      right: 40px;
+      width: 350px;
+      max-width: 95vw;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px #0003;
+      z-index: 10002;
+      overflow: hidden;
+      flex-direction: column;
+      border: 2px solid #29a5a9;
+      height: 420px;
+      min-height: 320px;
+      max-height: 80vh;
+      display: flex;
+    }
+    #chatbot-modal.active { display: flex; animation: fadeInUp 0.25s; }
+    @keyframes fadeInUp { from { transform: translateY(40px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+    #chatbot-header {
+      background: #29a5a9;
+      color: #fff;
+      padding: 14px 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+    }
+    #chatbot-close {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    #chatbot-messages {
+      padding: 16px 12px 8px 12px;
+      background: #f7f7f7;
+      flex: 1 1 auto;
+      overflow-y: auto;
+      font-size: 15px;
+      min-height: 0;
+      max-height: 100%;
+      height: 100%;
+      box-sizing: border-box;
+    }
+    #chatbot-form {
+      display: flex;
+      border-top: 1px solid #eee;
+      background: #fff;
+      padding: 10px 8px;
+    }
+    #chatbot-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #29a5a9;
+      border-radius: 8px;
+      outline: none;
+      font-size: 15px;
+    }
+    #chatbot-send {
+      background: #29a5a9;
+      color: #fff;
+      border: none;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-left: 8px;
+      font-size: 15px;
+      transition: background 0.2s;
+    }
+    #chatbot-send:hover { background: #29a5a9; }
+    .chatbot-user {
+      text-align: right;
+      margin: 8px 0;
+    }
+    .chatbot-user span {
+      background: #0e0e69;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+    .chatbot-bot {
+      text-align: left;
+      margin: 8px 0;
+    }
+    .chatbot-bot span {
+      background: #29a5a9;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    .bg-images-slideshow {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        z-index: -10;
+        overflow: hidden;
+    }
+    .bg-slide {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1.5s;
+        z-index: -10;
+        filter: blur(2px) brightness(0.7);
+    }
+    </style>
+
+    <div id="chatbot-fab" title="Discuter avec l'assistant">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="10" ry="10" fill="white" opacity="0.15"/><path d="M7 10h10M7 14h6" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/></svg>
+    </div>
+
+    <div id="chatbot-modal">
+      <div id="chatbot-header">
+        Assistant IA
+        <button id="chatbot-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="chatbot-messages"></div>
+      <form id="chatbot-form" autocomplete="off">
+        <input type="text" id="chatbot-input" placeholder="Votre question..." autocomplete="off">
+        <button type="submit" id="chatbot-send">Envoyer</button>
+      </form>
+    </div>
+
+    <!-- Carrousel d'images -->
+    <style>
+    .img-carousel-container {
+        width: 100vw;
+        overflow-x: auto;
+        background: linear-gradient(90deg, #e6f7fa 60%, #fafdff 100%);
+        padding: 18px 0 12px 0;
+        margin: 0;
+    }
+    .img-carousel {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        padding: 0 32px;
+        min-width: 600px;
+    }
+    .img-carousel img {
+        height: 110px;
+        border-radius: 18px;
+        box-shadow: 0 2px 12px #29a5a955;
+        background: #fff;
+        transition: transform 0.2s, box-shadow 0.2s;
+        object-fit: cover;
+        max-width: 180px;
+    }
+    .img-carousel img:hover {
+        transform: scale(1.07) rotate(-2deg);
+        box-shadow: 0 8px 32px #29a5a999;
+    }
+    @media (max-width: 700px) {
+        .img-carousel img { height: 70px; max-width: 100px; }
+        .img-carousel { gap: 12px; padding: 0 8px; }
+    }
+    </style>
+
+    
+
+    <script>
+    // Slideshow background
+    document.addEventListener("DOMContentLoaded", function() {
+        const slides = document.querySelectorAll('.bg-slide');
+        let idx = 0;
+        if (slides.length > 1) {
+            setInterval(() => {
+                slides.forEach((img, i) => img.style.opacity = (i === idx) ? "1" : "0");
+                idx = (idx + 1) % slides.length;
+            }, 4000);
+        } else if (slides.length === 1) {
+            slides[0].style.opacity = "1";
+        }
+    });
+
+    // Chatbot JS
+    const fab = document.getElementById('chatbot-fab');
+    const modal = document.getElementById('chatbot-modal');
+    const closeBtn = document.getElementById('chatbot-close');
+    const form = document.getElementById('chatbot-form');
+    const input = document.getElementById('chatbot-input');
+    const messages = document.getElementById('chatbot-messages');
+
+    // Le chatbot reste fermé au chargement
+    modal.style.display = 'none';
+
+    // Affiche le message de bienvenue UNIQUEMENT à l'ouverture
+    function showWelcome() {
+        messages.innerHTML = `<div class="chatbot-bot">
+          <span>
+            Bonjour et bienvenue sur la plateforme d’analyse des dossiers médicaux ATLANTASANADASSURANCE !<br>
+            Je suis POPO IA, votre assistant virtuel.<br>
+            Posez-moi vos questions sur la connexion, la création de compte, la soumission de dossier, le suivi de remboursement ou toute autre fonctionnalité de la plateforme.<br>
+            Je vous guide pas à pas dans l’utilisation de la plateforme.
+          </span>
+        </div>`;
+    }
+
+    fab.onclick = () => {
+        modal.style.display = 'flex';
+        showWelcome();
+        input.value = "";
+        input.focus();
+    };
+    closeBtn.onclick = () => {
+        modal.style.display = 'none';
+    };
+
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        const msg = input.value.trim();
+        if (!msg) return;
+        messages.innerHTML += '<div class="chatbot-user"><span>'+msg+'</span></div>';
+        messages.scrollTop = messages.scrollHeight;
+        input.value = "";
+        fetch("{% url 'chatbot_api' %}", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: msg})
+        })
+        .then(r=>r.json())
+        .then(data=>{
+            messages.innerHTML += '<div class="chatbot-bot"><span>'+data.reply+'</span></div>';
+            messages.scrollTop = messages.scrollHeight;
+        });
+    };
+    </script>
+</body>
+</html>

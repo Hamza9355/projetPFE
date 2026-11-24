@@ -1,0 +1,162 @@
+{% extends "traitement/base.html" %}
+{% load static %}
+{% block content %}
+<style>
+    .center-box {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(24,49,83,0.13);
+        padding: 48px 36px;
+        max-width: 600px;
+        width: 100%;
+        margin: 40px auto 0 auto;
+        text-align: center;
+    }
+    .btn-orange {
+        width: 100%;
+        background: #29a5a9;
+        color: #fff;
+        font-size: 1.2rem;
+        font-weight: 700;
+        padding: 16px 0;
+        border: none;
+        border-radius: 10px;
+        margin-top: 24px;
+        cursor: pointer;
+    }
+    .btn-orange:hover {
+        background: #e67c00;
+    }
+    .split-flex {
+        display: flex;
+        flex-direction: row;
+        gap: 32px;
+        margin-top: 40px;
+        justify-content: center;
+    }
+    .split-col {
+        flex: 1 1 0;
+        background: rgba(255,255,255,0.95);
+        border-radius: 18px;
+        box-shadow: 0 4px 16px rgba(24,49,83,0.08);
+        padding: 32px 24px;
+        min-width: 320px;
+        max-width: 500px;
+        overflow-x: auto;
+    }
+    .split-title {
+        color: #183153;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+        .split-flex { flex-direction: column; gap: 24px; }
+    }
+</style>
+
+<div class="center-box">
+    <h2 style="text-align:center;color:#183153;font-weight:700;">Analyse du document</h2>
+    <form method="post" enctype="multipart/form-data" style="margin-top:24px;">
+        {% csrf_token %}
+        <input type="file" name="documents" required style="width:100%;margin-bottom:16px;padding:12px;border-radius:8px;border:1px solid #bfc9d9;">
+        <button type="submit" class="btn-orange">Analyser</button>
+    </form>
+</div>
+
+<!-- Affichage OCR et IA pour chaque fichier -->
+<div class="split-flex">
+    <!-- Textes extraits (OCR) -->
+    <div class="split-col">
+        <div class="split-title">Textes extraits (OCR)</div>
+        {% if ocr_text %}
+            <pre style="white-space: pre-wrap;">{{ ocr_text }}</pre>
+        {% else %}
+            <div style="color:#888;">Le texte extrait s'affichera ici après l'analyse.</div>
+        {% endif %}
+    </div>
+    <div class="split-col">
+        <div class="split-title">Analyse IA</div>
+        {% if ia_text %}
+            <pre style="white-space: pre-wrap;">{{ ia_text }}</pre>
+        {% else %}
+            <div style="color:#888;">L'analyse IA s'affichera ici après l'analyse.</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Sidebar Trigger Button (dans l'image, positionné à gauche) -->
+<div id="sidebar-trigger" style="position:fixed;top:40%;left:0;z-index:30000;cursor:pointer;">
+  <div style="background:#29a5a9;width:38px;height:80px;border-radius:0 18px 18px 0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #29a5a955;">
+    <svg width="28" height="28" fill="#fff" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar-menu" style="
+  position:fixed;top:0;left:-25vw;width:25vw;max-width:340px;height:100vh;
+  background:#fff;box-shadow:2px 0 16px #29a5a933;z-index:30001;
+  display:flex;flex-direction:column;align-items:flex-start;padding:40px 24px 24px 24px;
+  transition:left 0.3s cubic-bezier(.4,0,.2,1);border-top-right-radius:24px;border-bottom-right-radius:24px;
+">
+  <a href="{% url 'profile' %}" class="sidebar-link" style="margin-bottom:22px;font-size:1.18rem;color:#183153;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;">
+    <span>👤</span> Profil
+  </a>
+
+  <a href="{% url 'home' %}" class="sidebar-link" style="margin-bottom:22px;font-size:1.18rem;color:#183153;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;">
+    <span>🏠</span> Home
+  </a>
+  
+  <form method="post" action="{% url 'logout' %}" style="width:100%;">
+    {% csrf_token %}
+    <button type="submit" style="background:#29a5a9;color:#fff;padding:12px 22px;border-radius:10px;font-size:1.1rem;font-weight:600;border:none;box-shadow:0 2px 12px #29a5a933;cursor:pointer;width:100%;text-align:left;">
+      🚪 Déconnexion
+    </button>
+  </form>
+</div>
+
+<script>
+const sidebar = document.getElementById('sidebar-menu');
+const trigger = document.getElementById('sidebar-trigger');
+let sidebarPinned = false;
+let sidebarHover = false;
+
+// Ouvre le volet au survol du trigger
+trigger.addEventListener('mouseenter', () => {
+  sidebar.style.left = '0';
+  sidebarHover = true;
+});
+
+// Ferme le volet si pas épinglé et plus survolé
+trigger.addEventListener('mouseleave', () => {
+  setTimeout(() => {
+    if (!sidebarPinned && !sidebarHover) sidebar.style.left = '-25vw';
+  }, 200);
+});
+sidebar.addEventListener('mouseenter', () => { sidebarHover = true; });
+sidebar.addEventListener('mouseleave', () => {
+  sidebarHover = false;
+  setTimeout(() => {
+    if (!sidebarPinned && !sidebarHover) sidebar.style.left = '-25vw';
+  }, 200);
+});
+
+// Clique pour épingler/désépingler
+trigger.addEventListener('click', () => {
+  sidebarPinned = !sidebarPinned;
+  if (sidebarPinned) {
+    sidebar.style.left = '0';
+  } else if (!sidebarHover) {
+    sidebar.style.left = '-25vw';
+  }
+});
+
+// Ferme si on clique ailleurs
+document.addEventListener('click', (e) => {
+  if (!sidebar.contains(e.target) && !trigger.contains(e.target) && !sidebarPinned) {
+    sidebar.style.left = '-25vw';
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "traitement/base.html" %}
+{% load static %}
+{% block content %}
+<style>
+.profile-main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(120deg, #e6f7fa 0%, #fafdff 100%);
+}
+.profile-card {
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 8px 32px 0 rgba(24,49,83,0.13);
+    padding: 48px 36px 36px 36px;
+    max-width: 430px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    margin: 40px 0;
+}
+.profile-photo {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #29a5a9;
+    margin-bottom: 12px;
+    background: #e6f7fa;
+    box-shadow: 0 2px 12px #29a5a955;
+    transition: box-shadow 0.2s;
+}
+.profile-photo:hover {
+    box-shadow: 0 4px 24px #29a5a999;
+}
+.profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.profile-header-info {
+    text-align: center;
+}
+.profile-form {
+    width: 100%;
+    margin-top: 10px;
+}
+.profile-form label {
+    font-weight: 600;
+    color: #183153;
+    display: block;
+    margin-bottom: 6px;
+    text-align: left;
+    margin-top: 12px;
+}
+.profile-form input[type="text"],
+.profile-form input[type="email"],
+.profile-form input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    border: 1px solid #bfc9d9;
+    background: #fafdff;
+    font-size: 1rem;
+    transition: border 0.2s;
+}
+.profile-form input:focus {
+    border: 1.5px solid #29a5a9;
+    outline: none;
+}
+.profile-form button {
+    background: linear-gradient(90deg, #29a5a9 60%, #1d53f7 100%);
+    color: #fff;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 0;
+    width: 100%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    margin-top: 18px;
+    box-shadow: 0 2px 12px #29a5a933;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.profile-form button:hover {
+    background: linear-gradient(90deg, #22adb5 60%, #0e0e69 100%);
+    box-shadow: 0 4px 24px #29a5a966;
+}
+.profile-change-password {
+    margin-top: 22px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+.profile-change-password a {
+    background: #29a5a9;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.08rem;
+    transition: background 0.2s;
+    box-shadow: 0 2px 12px #29a5a933;
+    display: inline-block;
+}
+.profile-change-password a:hover {
+    background: #1d53f7;
+}
+@media (max-width: 600px) {
+    .profile-card { padding: 24px 6vw; }
+}
+</style>
+
+<!-- Sidebar Trigger Button -->
+<div id="sidebar-trigger" style="position:fixed;top:40%;left:0;z-index:30000;cursor:pointer;">
+  <div style="background:#29a5a9;width:38px;height:80px;border-radius:0 18px 18px 0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #29a5a955;">
+    <svg width="28" height="28" fill="#fff" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar-menu" style="
+  position:fixed;top:0;left:-25vw;width:25vw;max-width:340px;height:100vh;
+  background:#fff;box-shadow:2px 0 16px #29a5a933;z-index:30001;
+  display:flex;flex-direction:column;align-items:flex-start;padding:40px 24px 24px 24px;
+  transition:left 0.3s cubic-bezier(.4,0,.2,1);border-top-right-radius:24px;border-bottom-right-radius:24px;
+">
+  <a href="{% url 'profile' %}" class="sidebar-link" style="margin-bottom:22px;font-size:1.18rem;color:#183153;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;">
+    <span>👤</span> Profil
+  </a>
+  <a href="{% url 'ocr_upload' %}" class="sidebar-link" style="margin-bottom:22px;font-size:1.18rem;color:#183153;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;">
+    <span>📄</span> Analyser un nouveau dossier
+  </a>
+  <form method="post" action="{% url 'logout' %}" style="width:100%;">
+    {% csrf_token %}
+    <button type="submit" style="background:#29a5a9;color:#fff;padding:12px 22px;border-radius:10px;font-size:1.1rem;font-weight:600;border:none;box-shadow:0 2px 12px #29a5a933;cursor:pointer;width:100%;text-align:left;">
+      🚪 Déconnexion
+    </button>
+  </form>
+</div>
+
+<script>
+const sidebar = document.getElementById('sidebar-menu');
+const trigger = document.getElementById('sidebar-trigger');
+let sidebarPinned = false;
+let sidebarHover = false;
+trigger.addEventListener('mouseenter', () => { sidebar.style.left = '0'; sidebarHover = true; });
+trigger.addEventListener('mouseleave', () => { setTimeout(() => { if (!sidebarPinned && !sidebarHover) sidebar.style.left = '-25vw'; }, 200); });
+sidebar.addEventListener('mouseenter', () => { sidebarHover = true; });
+sidebar.addEventListener('mouseleave', () => { sidebarHover = false; setTimeout(() => { if (!sidebarPinned && !sidebarHover) sidebar.style.left = '-25vw'; }, 200); });
+trigger.addEventListener('click', () => { sidebarPinned = !sidebarPinned; if (sidebarPinned) { sidebar.style.left = '0'; } else if (!sidebarHover) { sidebar.style.left = '-25vw'; } });
+document.addEventListener('click', (e) => { if (!sidebar.contains(e.target) && !trigger.contains(e.target) && !sidebarPinned) { sidebar.style.left = '-25vw'; } });
+</script>
+
+<div class="profile-main">
+  <div class="profile-card">
+    <div class="profile-header">
+      <img src="{% static 'img/pdp.png' %}" class="profile-photo" alt="Photo de profil">
+      <div class="profile-header-info">
+        <div style="font-size:1.3rem;font-weight:700;color:#183153;">{{ user.first_name }} {{ user.last_name }}</div>
+      </div>
+    </div>
+    <form method="post" class="profile-form">
+      {% csrf_token %}
+      <label>Nom :</label>
+      <input type="text" name="last_name" value="{{ user.last_name }}">
+      <label>Prénom :</label>
+      <input type="text" name="first_name" value="{{ user.first_name }}">
+      <label>Email :</label>
+      <input type="email" name="email" value="{{ user.email }}">
+      <label>Ville :</label>
+      <input type="text" name="ville" value="{{ profile.ville }}">
+      <label>Matricule :</label>
+      <input type="text" value="{{ profile.matricule }}" disabled>
+      <label>CIN :</label>
+      <input type="text" value="{{ profile.cin }}" disabled>
+      <label>Site d'abonnement :</label>
+      <input type="text" value="{{ profile.site_assurance }}" disabled>
+      <label>Nouveau mot de passe :</label>
+      <input type="password" name="password1" placeholder="Laisser vide pour ne pas changer">
+      <button type="submit">Mettre à jour</button>
+    </form>
+    <div class="profile-change-password">
+      <a href="{% url 'newpassword' %}">Changer mot de passe</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

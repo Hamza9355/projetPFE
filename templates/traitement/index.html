@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>OCR - Extraction de texte</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="{% static 'js/script.js' %}" defer></script>
+</head>
+<body>
+    <div class="main-container">
+        <div class="ocr-box">
+            <img src="{% static 'img/logo.png' %}" alt="Logo Atlantasana" class="logo">
+
+            <h1>OCR - Extraction de texte</h1>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="file" name="image" accept="image/*" required>
+                <button type="submit">📥 Extraire le texte</button>
+            </form>
+
+            {% if texte %}
+                <div class="result">
+                    <h2>Texte extrait :</h2>
+                    <p>{{ texte }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <header class="hero">
+            <div class="hero-content">
+                <img src="{% static 'images/logo_sante.png' %}" alt="Logo Santé">
+                <h1>Analyse intelligente de vos dossiers médicaux</h1>
+                <p>Glissez vos documents médicaux ici pour analyse OCR + IA</p>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="dropzone" id="dropzone">
+                <p>Déposez vos fichiers PDF ou image ici</p>
+                <input type="file" id="fileInput" accept=".pdf, image/*" hidden>
+                <button type="button" onclick="document.getElementById('fileInput').click()">Choisir un fichier</button>
+            </div>
+
+            <div id="preview" class="preview-card hidden">
+                <h2>Fichier sélectionné :</h2>
+                <p id="filename"></p>
+                <button id="analyzeBtn" type="button">Analyser</button>
+            </div>
+
+            <div id="result" class="result-card hidden">
+                <h2>Résultat OCR + IA :</h2>
+                <pre id="ocrText">Aucun résultat pour l’instant...</pre>
+            </div>
+        </main>
+
+        <footer>
+            <p>Développé par <strong>HAMZA BOUZIDI</strong> — Plateforme Médicale IA 2025</p>
+        </footer>
+    </div>
+</body>
+</html>

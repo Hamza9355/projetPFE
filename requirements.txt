@@ -1,0 +1,9 @@
+Django>=5.2,<5.3
+beautifulsoup4
+ollama
+pdf2image
+Pillow
+PyMuPDF
+pytesseract
+reportlab
+requests

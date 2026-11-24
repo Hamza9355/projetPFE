@@ -1,0 +1,94 @@
+{%
+ extends "traitement/base.html" %}
+{% load static %}
+{% block content %}
+<div style="width:100vw;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f9fbfd;">
+    <div style="margin:40px auto 0 auto;max-width:540px;width:100%;background:#fff;border-radius:32px;box-shadow:0 8px 32px 0 rgba(24,49,83,0.13);padding:48px 36px 36px 36px;display:flex;flex-direction:column;align-items:center;">
+        <img src="{% static 'img/logo.png' %}" alt="Logo" style="height:48px;margin-bottom:18px;">
+        <h2 style="font-size:2.2rem;font-weight:700;color:#183153;margin-bottom:18px;">OCR Médical</h2>
+        {% if error %}
+            <div class="alert alert-danger" style="width:100%;">{{ error }}</div>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" style="width:100%;text-align:center;">
+            {% csrf_token %}
+            <label style="font-size:1.1rem;color:#183153;margin-bottom:10px;display:block;">Choisir une image médicale :</label>
+            <input type="file" name="documents" multiple required accept="image/*,.pdf" onchange="checkFiles(this)" class="form-control mb-4" style="font-size:1.1rem;">
+            <button type="submit" style="width:100%;background:#183153;color:#fff;font-size:1.5rem;font-weight:700;padding:14px 0;border:none;border-radius:14px;box-shadow:0 4px 16px rgba(24,49,83,0.13);margin-bottom:18px;transition:background 0.2s;">Analyser</button>
+        </form>
+        {% if ocr_results %}
+            <div style="width:100%;margin-top:24px;">
+                <h4 style="color:#0e0e69;">Texte extrait :</h4>
+                {% for res in ocr_results %}
+                    <pre style="background:#f8f8f8;padding:12px;border-radius:8px;max-height:180px;overflow:auto;margin-bottom:18px;">{{ res }}</pre>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if ia_results %}
+            <div style="width:100%;margin-top:18px;">
+                <h4 style="color:#29a5a9;">Analyse IA :</h4>
+                {% for res in ia_results %}
+                    <pre style="background:#f8f8f8;padding:12px;border-radius:8px;max-height:180px;overflow:auto;margin-bottom:18px;">{{ res }}</pre>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+<!-- Chatbot Widget -->
+<div id="chatbot-widget" style="position:fixed;bottom:90px;right:30px;z-index:9999;">
+    
+    <div id="chatbot-box" style="display:none;width:340px;height:420px;background:#fff;border-radius:18px;box-shadow:0 8px 32px rgba(31,38,135,0.25);padding:0 0 10px 0;flex-direction:column;">
+        <div style="background:#29a5a9;color:#fff;padding:14px 0 10px 20px;border-radius:18px 18px 0 0;font-weight:600;font-size:1.2rem;">
+            Assistant IA
+            <span id="close-chatbot" style="float:right;cursor:pointer;padding:0 18px;">✖</span>
+        </div>
+        <div id="chatbot-messages" style="flex:1;overflow-y:auto;padding:12px 18px 0 18px;height:300px;"></div>
+        <form id="chatbot-form" style="display:flex;padding:10px 10px 0 10px;">
+            <input id="chatbot-input" type="text" placeholder="Posez votre question..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #bfc9d9;font-size:1rem;">
+            <button type="submit" style="margin-left:8px;background:#29a5a9;color:#fff;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;">Envoyer</button>
+        </form>
+    </div>
+</div>
+<script>
+document.getElementById('open-chatbot').onclick = function() {
+    document.getElementById('chatbot-box').style.display = 'flex';
+    this.style.display = 'none';
+};
+document.getElementById('close-chatbot').onclick = function() {
+    document.getElementById('chatbot-box').style.display = 'none';
+    document.getElementById('open-chatbot').style.display = 'block';
+};
+document.getElementById('chatbot-form').onsubmit = function(e) {
+    e.preventDefault();
+    var input = document.getElementById('chatbot-input');
+    var msg = input.value.trim();
+    if (!msg) return;
+    var messages = document.getElementById('chatbot-messages');
+    messages.innerHTML += '<div style="margin:8px 0;text-align:right;"><span style="background:#e3e9f7;color:#183153;padding:8px 14px;border-radius:12px;display:inline-block;">'+msg+'</span></div>';
+    input.value = '';
+    fetch("{% url 'agent_ia_api' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: msg})
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        messages.innerHTML += '<div style="margin:8px 0;text-align:left;"><span style="background:#29a5a9;color:#fff;padding:8px 14px;border-radius:12px;display:inline-block;">'+data.reply+'</span></div>';
+        messages.scrollTop = messages.scrollHeight;
+    });
+};
+function checkFiles(input) {
+    if (input.files.length > 20) {
+        alert("Vous pouvez sélectionner au maximum 20 fichiers à la fois.");
+        input.value = "";
+    }
+}
+</script>
+<form method="post" action="{% url 'logout' %}" style="align-self:flex-start;margin-top:30px;">
+  {% csrf_token %}
+  <button type="submit" style="background:#183153;color:#fff;font-weight:700;padding:10px 28px;border:none;border-radius:10px;">Déconnexion</button>
+</form>
+</body>
+<footer style="position:fixed;bottom:0;left:0;width:100%;background:#0e0e69;color:#fff;text-align:center;padding:12px 0;letter-spacing:2px;z-index:100;">
+    DEVLOPPER PAR HAMZA BOUZIDI
+</footer>
+{% endblock %}

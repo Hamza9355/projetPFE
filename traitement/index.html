@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Analyse Dossier Médical</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'logo.png' %}">
+    <script defer src="{% static 'js/script.js' %}"></script>
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-content">
+            <img src="{% static 'logo.png' %}" alt="Logo Santé" class="logo">
+            <h1>Analyse intelligente de vos dossiers médicaux</h1>
+            <p>Glissez vos documents médicaux ici pour analyse OCR + IA</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="dropzone" id="dropzone">
+                <p>Déposez vos fichiers PDF ou image ici</p>
+                <input type="file" name="document" id="fileInput" accept=".pdf, image/*" hidden>
+                <button type="button" onclick="document.getElementById('fileInput').click()">Choisir un fichier</button>
+            </div>
+            <button type="submit" id="analyzeBtn">Analyser</button>
+        </form>
+
+        {% if texte %}
+            <div class="result-card">
+                <h2>Résultat OCR + IA :</h2>
+                <pre id="ocrText">{{ texte }}</pre>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>Développé par <strong>HAMZA BOUZIDI</strong> — Plateforme Médicale IA 2025</p>
+    </footer>
+</body>
+</html>

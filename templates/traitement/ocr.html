@@ -1,0 +1,126 @@
+{% extends "traitement/base.html" %}
+{% load static %}
+{% block content %}
+<style>
+    body {
+        background: url("{% static 'img/background.webp' %}") no-repeat center center fixed;
+        background-size: cover;
+    }
+    .ocr-container {
+        background: rgba(255,255,255,0.95);
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(24,49,83,0.13);
+        padding: 48px 36px;
+        max-width: 500px;
+        margin: 60px auto;
+    }
+    .ocr-title {
+        color: #183153;
+        font-size: 2rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .ocr-form input[type="file"] {
+        margin-bottom: 18px;
+        border: 2px solid #bfc9d9;
+        border-radius: 10px;
+        padding: 10px;
+        width: 100%;
+        background: #f7f7fa;
+    }
+    .ocr-form button {
+        width: 100%;
+        background: #29a5a9;
+        color: #fff;
+        font-size: 1.2rem;
+        font-weight: 700;
+        padding: 12px 0;
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .ocr-form button:hover {
+        background: #e67c00;
+    }
+    .logout-btn {
+        display: block;
+        width: 100%;
+        background: #183153;
+        color: #fff;
+        font-weight: 700;
+        padding: 10px 0;
+        border: none;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 18px;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+    .logout-btn:hover {
+        background: #14213d;
+    }
+    .ocr-result, .ia-result {
+        background: #f7f7fa;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 18px;
+        color: #183153;
+        font-size: 1rem;
+        white-space: pre-wrap;
+    }
+    .ocr-error {
+        color: red;
+        text-align: center;
+        margin-top: 10px;
+        font-weight: 600;
+    }
+</style>
+<div class="ocr-container">
+    <div class="ocr-title">Analyse du document</div>
+    <form method="post" enctype="multipart/form-data" class="ocr-form">
+        {% csrf_token %}
+        <input type="file" name="documents" multiple required>
+        <button type="submit">Analyser</button>
+    </form>
+    {% if error %}
+        <div class="ocr-error">{{ error }}</div>
+    {% endif %}
+    {% if ocr_result %}
+        <div class="ocr-result">
+            <strong>Texte OCR :</strong><br>
+            {{ ocr_result }}
+        </div>
+    {% endif %}
+    {% if ia_result %}
+        <div class="ia-result">
+            <strong>Analyse IA :</strong><br>
+            {{ ia_result }}
+        </div>
+    {% endif %}
+    {% if ocr_results and ia_results %}
+    <div style="display: flex; gap: 24px; width: 100%; margin-top: 32px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px;">
+            <h4 style="color:#0e0e69;">Texte extrait (OCR) :</h4>
+            {% for res in ocr_results %}
+                <pre style="background:#f8f8f8;padding:12px;border-radius:8px;max-height:300px;overflow:auto;margin-bottom:18px;">{{ res }}</pre>
+            {% endfor %}
+        </div>
+        <div style="flex: 1; min-width: 260px;">
+            <h4 style="color:#29a5a9;">Analyse IA :</h4>
+            {% for res in ia_results %}
+                <pre style="background:#f8f8f8;padding:12px;border-radius:8px;max-height:300px;overflow:auto;margin-bottom:18px;">{{ res }}</pre>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    <div style="display:flex;justify-content:flex-start;margin-top:30px;">
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn" style="width:160px;">Déconnexion</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

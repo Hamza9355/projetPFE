@@ -1,0 +1,76 @@
+{% extends "traitement/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .login-bg {
+        min-height: 100vh;
+        width: 100vw;
+        background: url("{% static 'img/background.webp' %}") center center/cover no-repeat fixed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 0; left: 0;
+        z-index: 1;
+    }
+    .login-overlay {
+        min-height: 100vh;
+        width: 100vw;
+        background: rgba(240, 253, 255, 0.75);
+        position: fixed;
+        top: 0; left: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .login-container {
+        max-width: 410px;
+        width: 100%;
+        margin: 40px auto;
+        padding: 36px 28px 28px 28px;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 4px 24px #29a5a933;
+        z-index: 3;
+    }
+</style>
+
+<div class="login-bg"></div>
+<div class="login-overlay">
+    <div class="login-container">
+        <div style="text-align:center;margin-bottom:28px;">
+            <img src="{% static 'img/logo.png' %}" alt="Logo" style="height:70px;">
+            <h2 style="color:#29a5a9;margin-top:14px;font-weight:700;letter-spacing:1px;">Connexion</h2>
+        </div>
+        {% if error %}
+            <div style="color:#e74c3c;margin-bottom:18px;text-align:center;font-weight:600;">{{ error }}</div>
+        {% endif %}
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+            <div style="margin-bottom:20px;">
+                <label for="username" style="font-weight:600;color:#183153;">Matricule ou Email</label><br>
+                <input type="text" name="username" id="username" required
+                       style="width:100%;padding:12px 10px;border-radius:9px;border:1.5px solid #29a5a9;font-size:1.08rem;margin-top:6px;">
+            </div>
+            <div style="margin-bottom:20px;">
+                <label for="password" style="font-weight:600;color:#183153;">Mot de passe</label><br>
+                <input type="password" name="password" id="password" required
+                       style="width:100%;padding:12px 10px;border-radius:9px;border:1.5px solid #29a5a9;font-size:1.08rem;margin-top:6px;">
+            </div>
+            <button type="submit"
+                style="background:#29a5a9;color:#fff;padding:13px 0;border-radius:10px;font-size:1.13rem;font-weight:700;border:none;width:100%;box-shadow:0 2px 12px #29a5a933;transition:background 0.2s;">
+                Se connecter
+            </button>
+        </form>
+        <div style="margin-top:18px;text-align:center;">
+            <a href="{% url 'password_reset' %}" style="color:#29a5a9;text-decoration:underline;font-weight:600;">Mot de passe oublié ?</a>
+        </div>
+        <div style="margin-top:14px;text-align:center;">
+            <span style="color:#183153;">Pas de compte ?</span>
+            <a href="{% url 'register' %}" style="color:#29a5a9;text-decoration:underline;font-weight:600;margin-left:5px;">Créer un compte</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

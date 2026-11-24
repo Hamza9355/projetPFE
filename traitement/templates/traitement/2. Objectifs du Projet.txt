@@ -1,0 +1,66 @@
+2. Objectifs du Projet
+2.1 Mise à jour des objectifs
+La section Objectifs a été enrichie pour inclure :
+
+La classification des demandes : explicitation du processus, des critères et de l’importance pour l’automatisation.
+La détection de fraudes : justification de son intégration, description des enjeux métiers et des bénéfices attendus.
+2.2 Alignement avec le cadrage initial
+Les objectifs sont désormais strictement alignés avec le document de cadrage, garantissant la cohérence entre la vision initiale et la réalisation effective.
+
+3. Revue de Littérature
+3.1 Comparaison approfondie des solutions OCR/NLP
+Un chapitre dédié compare les principales solutions du marché :
+
+OCR : Tesseract, LayoutLM, Google Vision, ABBYY.
+NLP : SpaCy, BERT, XGBoost, Transformers.
+Pour chaque solution :
+
+Présentation des principes de fonctionnement.
+Tableau comparatif des performances (précision, vitesse, robustesse, coût).
+Analyse des avantages et limites selon le contexte médical.
+3.2 Synthèse des performances publiées
+Des tableaux récapitulatifs présentent les résultats issus de la littérature scientifique, facilitant le choix technologique et la justification des choix retenus.
+
+4. Évaluation et Benchmarks
+4.1 Définition d’indicateurs de performance
+Taux de reconnaissance OCR : calculé sur un corpus de documents médicaux réels.
+Précision et rappel du LLM : évaluation sur des tâches de classification et d’extraction d’entités.
+Taux de détection de fraude : mesuré sur un jeu de données annotées.
+4.2 Visualisation des résultats
+Graphiques générés avec matplotlib pour illustrer les performances.
+Tableaux de synthèse pour une lecture rapide des résultats.
+Analyse critique des écarts et des axes d’amélioration.
+5. Cas d’Usage Réel et Expérience Utilisateur
+5.1 Étude de cas complète
+Présentation d’un dossier médical anonymisé, traité de bout en bout : upload, extraction, classification, génération du rapport.
+Description détaillée de chaque étape, avec captures d’écran et explications.
+5.2 Tests utilisateurs et itérations UX
+Organisation d’une session de test avec des utilisateurs réels (médecins, gestionnaires).
+Collecte et analyse des feedbacks.
+Propositions d’améliorations UX intégrées dans la version finale.
+6. Interopérabilité et Déploiement
+6.1 Intégration avec le SI existant
+Scénarios d’API pour l’échange de données avec le SI hospitalier (HL7/FHIR).
+Description des flux d’information et des points de contrôle.
+6.2 Plan de déploiement
+Utilisation de Docker pour la conteneurisation.
+Mise en place d’une CI/CD pour automatiser les tests et le déploiement.
+Options de déploiement : cloud (Azure, AWS) ou on-premise selon les contraintes du client.
+7. Sécurité et Conformité RGPD
+7.1 Sécurisation des données
+Chiffrement des données sensibles (au repos et en transit).
+Procédures d’anonymisation pour les données de test et de production.
+Gestion des logs avec traçabilité et accès restreint.
+7.2 Conformité réglementaire
+Section dédiée à la conformité CNDP/GDPR.
+Description des procédures de gestion des droits d’accès, de rectification et d’effacement des données.
+8. Module de Détection de Fraude
+8.1 Architecture détaillée
+Présentation du classifieur : autoencodeur pour la détection d’anomalies, Isolation Forest pour l’identification des cas suspects, gestion des seuils de décision.
+Schéma d’architecture et explication des choix algorithmiques.
+8.2 Évaluation des performances
+Tests sur un jeu de données annotées.
+Présentation des courbes ROC, matrices de confusion, et analyse des résultats.
+Discussion sur les limites et perspectives d’amélioration.
+Conclusion
+Ce plan d’action détaillé permet de répondre de manière exhaustive à l’ensemble des recommandations issues de l’analyse. Il garantit une amélioration continue du projet, une conformité aux standards académiques et réglementaires, ainsi qu’une valeur ajoutée opérationnelle pour les utilisateurs finaux.

@@ -1,0 +1,390 @@
+{% extends "traitement/base.html" %}
+{% load static %}
+{% block content %}
+<div class="home-bg">
+<style>
+    .home-bg {
+        background: url("{% static 'img/background.webp' %}") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        width: 100vw;
+        position: fixed;
+        top: 0; left: 0; z-index: -2;
+    }
+    .dashboard-container {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 40px;
+        position: relative;
+        z-index: 1;
+    }
+    .dashboard-card {
+        background: rgba(255,255,255,0.98);
+        border-radius: 28px;
+        box-shadow: 0 8px 32px 0 rgba(24,49,83,0.10);
+        padding: 36px 32px 32px 32px;
+        max-width: 1000px;
+        width: 100%;
+        margin-bottom: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: fadeIn 1s;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(30px);}
+        to { opacity: 1; transform: translateY(0);}
+    }
+    .dashboard-title {
+        font-size: 2.1rem;
+        font-weight: 700;
+        color: #0e0e69;
+        margin-bottom: 18px;
+        letter-spacing: 1px;
+        text-align: center;
+    }
+    .dashboard-section-title {
+        color: #29a5a9;
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 28px 0 16px 0;
+        letter-spacing: 1px;
+    }
+    .dashboard-table {
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f9fbfd;
+        box-shadow: 0 2px 8px rgba(24,49,83,0.07);
+        margin-bottom: 24px;
+    }
+    .dashboard-table th, .dashboard-table td {
+        padding: 12px 10px;
+        text-align: center;
+    }
+    .dashboard-table th {
+        background: #0e0e69;
+        color: #fff;
+        font-weight: 600;
+    }
+    .dashboard-table tr:nth-child(even) {
+        background: #f3f3f3;
+    }
+    .dashboard-table tr:nth-child(odd) {
+        background: #fff;
+    }
+    .no-history {
+        color: #888;
+        font-style: italic;
+        padding: 18px 0;
+        text-align: center;
+        background: #fff;
+        border-radius: 10px;
+        margin-bottom: 24px;
+    }
+    .chart-container {
+        width: 100%;
+        max-width: 700px;
+        margin: 0 auto 32px auto;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 16px rgba(24,49,83,0.10);
+        padding: 28px 18px 18px 18px;
+    }
+    .news-block, .activity-block {
+        background: #f5f8fd;
+        border-radius: 18px;
+        padding: 24px 24px 18px 24px;
+        margin-bottom: 24px;
+        width: 100%;
+        box-shadow: 0 2px 8px rgba(24,49,83,0.07);
+    }
+    .news-title, .activity-title {
+        color: #0e0e69;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .activity-item {
+        margin-bottom: 12px;
+        font-size: 1.08rem;
+    }
+    .activity-link {
+        color: #0e0e69;
+        text-decoration: underline;
+        font-weight: 500;
+        margin-left: 8px;
+    }
+    .ocr-btn {
+        display: block;
+        margin: 32px auto 0 auto;
+        background: linear-gradient(90deg, #0e0e69 60%, #29a5a9 100%);
+        color: #fff;
+        font-size: 1.35rem;
+        font-weight: 700;
+        padding: 18px 0;
+        border: none;
+        border-radius: 18px;
+        width: 80%;
+        max-width: 400px;
+        box-shadow: 0 4px 16px rgba(24,49,83,0.13);
+        text-align: center;
+        transition: background 0.2s, transform 0.15s;
+        cursor: pointer;
+    }
+    .ocr-btn:hover {
+        background: linear-gradient(90deg, #29a5a9 60%, #0e0e69 100%);
+        transform: translateY(-2px) scale(1.04);
+    }
+    @media (max-width: 900px) {
+        .dashboard-card { max-width: 98vw; padding: 18px 2vw; }
+        .chart-container { max-width: 98vw; }
+        .ocr-btn { width: 98vw; }
+    }
+    @media (max-width: 700px) {
+  #sidebar-menu { width: 80vw; max-width: 98vw; left: -80vw; }
+}
+</style>
+</div>
+
+<div class="dashboard-container">
+    <div class="dashboard-card">
+        <div class="dashboard-title">{{ user.username }} !</div>
+
+        <div class="news-block">
+            <div class="news-title">Nouveautés de l'assurance</div>
+            <div style="display:flex;gap:24px;justify-content:center;align-items:center;flex-wrap:wrap;">
+                <video controls style="max-width:380px;width:100%;border-radius:16px;box-shadow:0 4px 16px #0002;">
+                    <source src="{% static 'img/video1.mp4' %}" type="video/mp4">
+                    Votre navigateur ne supporte pas la vidéo.
+                </video>
+                <video controls style="max-width:380px;width:100%;border-radius:16px;box-shadow:0 4px 16px #0002;">
+                    <source src="{% static 'img/video2.mp4' %}" type="video/mp4">
+                    Votre navigateur ne supporte pas la vidéo.
+                </video>
+            </div>
+        </div>
+
+        <div class="activity-block">
+            <div class="activity-title">Vos dossiers analysés</div>
+            {% if documents %}
+                <ul style="list-style:none;padding:0;">
+                {% for doc in documents %}
+                    <li style="margin-bottom:10px;">
+                        <b>{{ doc.nom }}</b> — scanné le {{ doc.date_uploaded|date:"d/m/Y H:i" }}
+                        <a href="{{ doc.file.url }}" target="_blank" style="margin-left:10px;">Voir</a>
+                        {% if doc.accepte %}
+                            <span style="background:#28a745;color:#fff;padding:4px 12px;border-radius:8px;margin-left:10px;font-weight:600;">Accepté</span>
+                        {% elif doc.fraude %}
+                            <span style="background:#dc3545;color:#fff;padding:4px 12px;border-radius:8px;margin-left:10px;font-weight:600;">Fraude</span>
+                        {% else %}
+                            <span style="background:#dc3545;color:#fff;padding:4px 12px;border-radius:8px;margin-left:10px;font-weight:600;">Non éligible</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <div class="no-history">Aucun dossier analysé.</div>
+            {% endif %}
+        </div>
+
+        
+
+        <div class="dashboard-section-title" style="margin-top:40px;">Temps passé sur les dernières connexions</div>
+        <div class="chart-container">
+            <canvas id="sessionChart" height="120"></canvas>
+        </div>
+        <div class="dashboard-section-title">Historique de connexion</div>
+        <div class="activity-block">
+            <div class="activity-title">Historique de connexion</div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date de connexion</th>
+                        <th>Durée (minutes)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in connexions %}
+                    <tr>
+                        <td>{{ c.login_time|date:"d/m/Y H:i" }}</td>
+                        <td>{{ c.session_duration|default:"-" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2">Aucune connexion enregistrée.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar Trigger Button (dans l'image, positionné à gauche) -->
+<div id="sidebar-trigger" style="position:fixed;top:40%;left:0;z-index:30000;cursor:pointer;">
+  <div style="background:#29a5a9;width:38px;height:80px;border-radius:0 18px 18px 0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #29a5a955;">
+    <svg width="28" height="28" fill="#fff" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar-menu" style="
+  position:fixed;top:0;left:-25vw;width:25vw;max-width:340px;height:100vh;
+  background:#fff;box-shadow:2px 0 16px #29a5a933;z-index:30001;
+  display:flex;flex-direction:column;align-items:flex-start;padding:40px 24px 24px 24px;
+  transition:left 0.3s cubic-bezier(.4,0,.2,1);border-top-right-radius:24px;border-bottom-right-radius:24px;
+">
+  <a href="{% url 'profile' %}" class="sidebar-link" style="margin-bottom:22px;font-size:1.18rem;color:#183153;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;">
+    <span>👤</span> Profil
+  </a>
+  <a href="{% url 'ocr_upload' %}" class="sidebar-link" style="margin-bottom:22px;font-size:1.18rem;color:#183153;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;">
+    <span>📄</span> Analyser un nouveau dossier
+  </a>
+  
+  <form method="post" action="{% url 'logout' %}" style="width:100%;">
+    {% csrf_token %}
+    <button type="submit" style="background:#29a5a9;color:#fff;padding:12px 22px;border-radius:10px;font-size:1.1rem;font-weight:600;border:none;box-shadow:0 2px 12px #29a5a933;cursor:pointer;width:100%;text-align:left;">
+      🚪 Déconnexion
+    </button>
+  </form>
+</div>
+
+<div style="text-align:right; margin: 32px 0 0 0;">
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Prépare les données pour le graphe
+    const labels = [
+        {% for c in connexions reversed %}
+            "{{ c.login_time|date:'d/m H:i' }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const data = [
+        {% for c in connexions reversed %}
+            {% if c.session_duration %}
+                {{ c.session_duration.total_seconds|floatformat:0 }}{% if not forloop.last %},{% endif %}
+            {% else %}
+                0{% if not forloop.last %},{% endif %}
+            {% endif %}
+        {% endfor %}
+    ];
+
+    const ctx = document.getElementById('sessionChart').getContext('2d');
+    const sessionChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Temps de session (secondes)',
+                data: data,
+                fill: true,
+                backgroundColor: 'rgba(247,148,29,0.13)',
+                borderColor: '#29a5a9',
+                pointBackgroundColor: '#0e0e69',
+                pointBorderColor: '#fff',
+                pointRadius: 5,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true, labels: { color: '#0e0e69', font: { weight: 'bold' } } }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: '#0e0e69',
+                        font: { weight: '500' }
+                    },
+                    grid: {
+                        color: 'rgba(28,60,28,0.1)',
+                        borderColor: 'rgba(28,60,28,0.3)',
+                        lineWidth: 1
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: '#0e0e69',
+                        font: { weight: '500' }
+                    },
+                    grid: {
+                        color: 'rgba(28,60,28,0.1)',
+                        borderColor: 'rgba(28,60,28,0.3)',
+                        lineWidth: 1
+                    }
+                }
+            }
+        }
+    });
+
+    const ctxTime = document.getElementById('timeChart').getContext('2d');
+    const timeChart = new Chart(ctxTime, {
+        type: 'line',
+        data: {
+            labels: {{ dates|safe }},
+            datasets: [{
+                label: 'Durée de session (minutes)',
+                data: {{ times|safe }},
+                borderColor: '#29a5a9',
+                backgroundColor: 'rgba(41,165,169,0.1)',
+                fill: true,
+                tension: 0.3,
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+<script>
+const sidebar = document.getElementById('sidebar-menu');
+const trigger = document.getElementById('sidebar-trigger');
+let sidebarPinned = false;
+let sidebarHover = false;
+
+// Ouvre le volet au survol du trigger
+trigger.addEventListener('mouseenter', () => {
+  sidebar.style.left = '0';
+  sidebarHover = true;
+});
+
+// Ferme le volet si pas épinglé et plus survolé
+trigger.addEventListener('mouseleave', () => {
+  setTimeout(() => {
+    if (!sidebarPinned && !sidebarHover) sidebar.style.left = '-25vw';
+  }, 200);
+});
+sidebar.addEventListener('mouseenter', () => { sidebarHover = true; });
+sidebar.addEventListener('mouseleave', () => {
+  sidebarHover = false;
+  setTimeout(() => {
+    if (!sidebarPinned && !sidebarHover) sidebar.style.left = '-25vw';
+  }, 200);
+});
+
+// Clique pour épingler/désépingler
+trigger.addEventListener('click', () => {
+  sidebarPinned = !sidebarPinned;
+  if (sidebarPinned) {
+    sidebar.style.left = '0';
+  } else if (!sidebarHover) {
+    sidebar.style.left = '-25vw';
+  }
+});
+
+// Ferme si on clique ailleurs
+document.addEventListener('click', (e) => {
+  if (!sidebar.contains(e.target) && !trigger.contains(e.target) && !sidebarPinned) {
+    sidebar.style.left = '-25vw';
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "traitement/base.html" %}
+{% block content %}
+<div style="display:flex;justify-content:center;align-items:center;min-height:70vh;">
+    <div style="background:#fff;padding:40px 50px 30px 50px;border-radius:32px;box-shadow:0 8px 32px 0 rgba(31,38,135,0.10);min-width:380px;">
+        <h2 style="color:#183153;font-size:2.2rem;font-weight:700;text-align:center;margin-bottom:30px;">Créer un compte</h2>
+        {% if errors %}
+            {% for key, msg in errors.items %}
+                <div style="color:red;text-align:center;margin-bottom:10px;">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="post" style="display:flex;flex-direction:column;gap:18px;">
+            {% csrf_token %}
+            <input type="text" name="nom" placeholder="Nom" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="text" name="prenom" placeholder="Prénom" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="email" name="email" placeholder="Adresse e-mail" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="text" name="matricule" placeholder="Matricule" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="text" name="ville" placeholder="Ville" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="text" name="site_assurance" placeholder="Site de l'abonnement assurance" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="password" name="password1" placeholder="Mot de passe" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="password" name="password2" placeholder="Confirmer le mot de passe" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <input type="text" name="cin" placeholder="CIN" required style="padding:12px 18px;border-radius:12px;border:2px solid #bfc9d9;font-size:1.1rem;">
+            <button type="submit" style="background:#2851a3;color:#fff;border:none;border-radius:16px;padding:14px 0;font-size:1.3rem;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #183153;margin-top:10px;">S'inscrire</button>
+        </form>
+        <div style="text-align:center;margin-top:18px;">
+            <span style="color:#183153;">Déjà un compte ?</span>
+            <a href="{% url 'login' %}" style="color:#2851a3;text-decoration:none;font-weight:600;">Connexion</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

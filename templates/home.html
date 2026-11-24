@@ -1,0 +1,101 @@
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+<div class="main-content">mport authenticate, login, logout
+    <h2>Bienvenue, {{ user.username }} !</h2>
+    <h3>Nouveautés de l'assurance</h3>rt csrf_exempt
+    <!-- ... -->.files.storage import FileSystemStorage
+    <h3>Historique de vos activités</h3>
+    <div class="dashboard-section">
+        <div class="section-content">
+            {% if documents %}ConnexionHistory
+                <ul style="list-style:none;padding:0;">
+                    {% for doc in documents %}
+                        <li style="margin-bottom:10px;">
+                            Document scanné le {{ doc.date_scanned|date:"d/m/Y H:i" }}
+                            <br>
+                            <a href="{{ doc.file.url }}" target="_blank" style="color:#086db6;">Voir/Télécharger</a>
+                        </li>iaz2rPgkJ1H13ThnFPNGjuTDIHj_IQq84bPgxtkEXT9j1NgtobW0J_8jwml3CUv4LKZmXoZT3BlbkFJgDxYTEQzInRAUnB-fOKGnzz_96pAANT4BA3RcxS87U2xKcJnmsSjafwP1rEYdK0wP2YWuu7-YA"
+                    {% endfor %}
+                </ul>news():
+            {% else %}.atlantasanad.ma/actualites"
+                Vous n'avez pas encore d'activité récente.
+            {% endif %}.get(url, timeout=5)
+        </div> BeautifulSoup(resp.text, "html.parser")
+    </div>ws = []
+    <!-- Dans la section "Vos documents scannés" -->site
+    <div class="dashboard-section">iews-row"):
+        <h3>Vos documents scannés</h3>e(".field-content a")
+        <div class="section-content">
+            {% if documents %}tag.get_text(strip=True)
+                <ul style="list-style:none;padding:0;">
+                    {% for doc in documents %}:
+                        <li style="margin-bottom:10px;"> + lien
+                            <strong>{{ doc.file.name|slice:"10:" }}</strong>
+                            <br>
+                            <span style="color:#2851a3;font-size:0.98em;">
+                                Scanné le {{ doc.date_scanned|date:"d/m/Y H:i" }}
+                            </span>
+                            <br>
+                            <a href="{{ doc.file.url }}" target="_blank" style="color:#086db6;">Télécharger</a>
+                        </li>
+                    {% endfor %}
+                </ul>er.is_authenticated:
+            {% else %}xion = ConnexionHistory.objects.filter(user=request.user, logout_time__isnull=True).last()
+                Aucun document scanné pour l'instant.
+            {% endif %}nnexion.logout_time = timezone.now()
+        </div>  last_connexion.session_duration = last_connexion.logout_time - last_connexion.login_time
+    </div>      last_connexion.save()
+    <div class="btn-group" style="margin-top:30px;">
+        <a href="{% url 'ocr_upload' %}">Faire une nouvelle analyse OCR</a>
+    </div> redirect('home')
+</div>
+<div class="activity-block">
+    <div class="activity-title">Historique de vos activités</div>
+    {% if documents %}
+        {% for doc in documents %}
+            <div class="activity-item">
+                Document scanné le {{ doc.date_uploaded|date:"d/m/Y H:i" }}<br>
+                <a href="{{ doc.file.url }}" target="_blank">Voir/Télécharger</a>
+                {% if doc.accepte %}
+                    <span style="background:#28a745;color:#fff;padding:4px 12px;border-radius:8px;margin-left:10px;font-weight:600;">Accepté</span>
+                {% else %}
+                    <span style="background:#dc3545;color:#fff;padding:4px 12px;border-radius:8px;margin-left:10px;font-weight:600;">Non accepté</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-history">Aucune activité enregistrée.</div>
+    {% endif %}
+</div>
+
+<div style="text-align:right; margin: 32px 0 0 0;">
+    <a href="{% url 'logout' %}" style="background:#fff;color:#dc3545;padding:10px 28px;border-radius:12px;font-size:1.1rem;font-weight:600;text-decoration:none;border:2px solid #dc3545;transition:background 0.2s;">Déconnexion</a>
+</div> request.method == 'POST':
+<script>username = request.POST.get('username')
+fetch('/chatbot-api/', {POST.get('email')
+    method: 'POST',request.POST.get('password')
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({message: "Bonjour, peux-tu m'aider ?"})
+})      if not username or not email or not password or not password2:
+.then(r => r.json())= "Tous les champs sont obligatoires."
+.then(data => alert(data.reply));2:
+</script>   message = "Les mots de passe ne correspondent pas."
+<script>        elif User.objects.filter(username=username).exists():
+    // Prépare les données pour le graphessage = "Ce nom d'utilisateur existe déjà."        elif User.objects.filter(email=email).exists():            message = "Cet email est déjà utilisé."        else:            user = User.objects.create_user(username=username, email=email, password=password)            print("Utilisateur créé:", username)            # Connexion automatique            login(request, user)            return redirect('home')    return render(request, 'traitement/register.html', {'message': message})@login_requireddef home(request):    documents = Document.objects.filter(user=request.user).order_by('-date_uploaded')    connexions = ConnexionHistory.objects.filter(user=request.user).order_by('-login_time')    news = get_atlantasanad_news()    return render(request, "traitement/home.html", {        'documents': documents,        'connexions': connexions,        "news": news,        "user": request.user,    })def resultat_ocr(request, doc_id):    return render(request, 'traitement/resultat_ocr.html', {'doc_id': doc_id})def accueil(request):    return render(request, 'traitement/accueil.html')@csrf_exemptdef agent_ia_api(request):    if request.method == "POST":        data = json.loads(request.body)        message = data.get("message", "").strip().lower()        # Recherche dans les documents de l'utilisateur        documents = Document.objects.filter(user=request.user)        for doc in documents:            if doc.file.name.lower() in message:                analyse = analyse_ia_medical(doc.ocr_text or "")                return JsonResponse({"reply": f"Analyse IA pour {doc.file.name} : {analyse}"})        return JsonResponse({"reply": "Aucun document trouvé pour cette référence."})    return JsonResponse({"reply": "Méthode non autorisée."}, status=405)def index(request):    return render(request, 'traitement/index.html')def acceuil(request):    # Affiche la page acceuil.html (avec deux "c")    return render(request, 'traitement/acceuil.html')def trocr_ocr(file_path):    """    Effectue un OCR simple sur une image (PNG, JPG, etc.) ou un PDF (première page).    Retourne le texte extrait.    """    try:        import pytesseract        from PIL import Image        if file_path.lower().endswith('.pdf'):            from pdf2image import convert_from_path            images = convert_from_path(file_path)            text = ""            for img in images:                text += pytesseract.image_to_string(img, lang='fra')            return text        else:            img = Image.open(file_path)            return pytesseract.image_to_string(img, lang='fra')    except Exception as e:        return f"Erreur OCR : {e}"def login_view(request):    error = ""    if request.method == "POST":        identifiant = request.POST.get("username")        password = request.POST.get("password")        user = None        # Recherche par username OU email        try:            user_obj = User.objects.get(username=identifiant)        except User.DoesNotExist:            try:                user_obj = User.objects.get(email=identifiant)            except User.DoesNotExist:                user_obj = None        if user_obj:            user = authenticate(request, username=user_obj.username, password=password)        if user is not None:            login(request, user)            return redirect('home')        else:            error = "Identifiants invalides"    return render(request, "traitement/login.html", {"error": error})@csrf_exemptdef ocr_upload(request):    ocr_text = ""    ia_text = ""    if request.method == "POST" and request.FILES.get("file"):        file = request.FILES["file"]        fs = FileSystemStorage()        filename = fs.save(file.name, file)        file_path = fs.path(filename)        # Extraction du texte OCR        ocr_text = trocr_ocr(file_path)        # Analyse IA fictive (remplace par ta vraie fonction si besoin)        if ocr_text and "Erreur OCR" not in ocr_text:            ia_text = analyse_ia_medical(ocr_text)        else:            ia_text = "Aucune analyse possible (pas de texte extrait)."    return render(request, "traitement/ocr_upload.html", {        "ocr_text": ocr_text,        "ia_text": ia_text,    })def analyse_ia_medical(texte):    response = ollama.chat(        model='mistral',        messages=[{'role': 'user', 'content': (            "Tu es un expert en assurance santé au Maroc. "            "Analyse le dossier médical suivant : "            "- Si les actes médicaux, prix, ou spécialités ne sont pas cohérents avec la maladie ou la réglementation marocaine, indique clairement que le dossier est NON ÉLIGIBLE ou suspect de FRAUDE. "            "- Utilise exclusivement le dirham marocain (DH) pour tous les montants, jamais l’euro. "            "- Utilise les prix et pratiques du Maroc (dirham, spécialités locales, actes courants). "            "- Calcule le remboursement à 80% en dirhams (DH). "            "- Donne une synthèse claire, structurée, et adaptée au contexte marocain, en français.\n\n"            f"Dossier :\n{texte}"        )}]    )    return response['message']['content']def chatbot_marocain(message):    response = ollama.chat(        model='phi3',  # ou 'llama2:7b', 'mistral', etc.        messages=[{'role': 'user', 'content': (            "Tu es un assistant virtuel marocain, expert en assurance, administration, vie quotidienne, et culture générale. "            "Réponds toujours en français, de façon claire et concise, en tenant compte du contexte marocain. "            "Réponds à toute question ou demande de l'utilisateur, même hors santé.\n\n"            f"Question : {message}"        )}]    )    return response['message']['content']@csrf_exemptdef chatbot_api(request):    if request.method == "POST":        data = json.loads(request.body)        message = data.get("message", "").strip()        if not message:            return JsonResponse({"reply": "Merci de saisir une question."})        reply = chatbot_marocain(message)        return JsonResponse({"reply": reply})    return JsonResponse({"reply": "Méthode non autorisée."}, status=405)
+    const labels = [
+        {% for c in connexions reversed %}
+            "{{ c.login_time|date:'d/m H:i' }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const data = [
+        {% for c in connexions reversed %}
+            {% if c.session_duration %}
+                {{ c.session_duration.total_seconds|floatformat:0 }}{% if not forloop.last %},{% endif %}
+            {% else %}
+                0{% if not forloop.last %},{% endif %}
+            {% endif %}
+        {% endfor %}
+    ];
+</script>
+
+{% endblock %}

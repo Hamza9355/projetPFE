@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Santé ✨</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=3">
+    <script src="{% static 'js/script.js' %}?v=3" defer></script>
+</head>
+<body>
+    <div class="hero-section">
+        <div class="navbar">
+            <img src="{% static 'img/logo.png' %}" class="logo" alt="Logo Santé">
+            <h1 class="site-title">OCR Santé</h1>
+        </div>
+
+        <div class="container">
+            <div class="card upload-card animate">
+                <h2>Glissez votre fichier ici 🩺</h2>
+                <form method="POST" enctype="multipart/form-data" id="upload-form" action="">
+                    {% csrf_token %}
+                    <div id="drop-zone" class="drop-zone">
+                        <p>Déposez une image ou un PDF ou cliquez</p>
+                        <input type="file" name="image" id="file-input" accept=".jpg,.jpeg,.png,.pdf" required>
+                    </div>
+                    <div id="file-preview"></div>
+                    <button type="submit" class="submit-btn">📤 Lancer l'OCR</button>
+                </form>
+            </div>
+
+            <div class="card result-card animate" id="ocr-result">
+                {% if text %}
+                    <h3>Texte extrait :</h3>
+                    <p>{{ text }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <footer>
+            <p>Développé par <strong>HAMZA BOUZIDI</strong> 🧠</p>
+        </footer>
+    </div>
+</body>
+</html>
+

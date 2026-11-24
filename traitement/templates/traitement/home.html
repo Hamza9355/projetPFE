@@ -1,0 +1,135 @@
+<h1 style="text-align:center;color:#183153;font-size:2.5rem;font-weight:700;margin-bottom:32px;">
+    {{ user.get_full_name|default:user.username }} !
+</h1>
+<div class="dashboard-flex">
+    <div class="dashboard-col">
+        <h4>Historique de connexion</h4>
+        {% if connexions %}
+            <ul>
+            {% for c in connexions %}
+                <li>
+                    Connecté le {{ c.login_time|date:"d/m/Y H:i:s" }}
+                    {% if c.logout_time %}
+                        — Déconnecté le {{ c.logout_time|date:"d/m/Y H:i:s" }}
+                        (Durée : {{ c.session_duration }})
+                    {% else %}
+                        — Session en cours
+                    {% endif %}
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <div>Aucune connexion enregistrée.</div>
+        {% endif %}
+    </div>
+    <div class="dashboard-col">
+        <canvas id="sessionChart" height="120"></canvas>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = [
+    {% for c in connexions %}
+        '{{ c.login_time|date:"d/m/Y H:i:s" }}'{% if not loop.last %}, {% endif %}
+    {% endfor %}
+];
+
+const data = {
+    labels: labels,
+    datasets: [{
+        label: 'Durée de session',
+        data: [
+            {% for c in connexions %}
+                {{ c.session_duration.total_seconds|default:0 }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        ],
+        borderColor: 'rgb(75, 192, 192)',
+        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+    }]
+};
+
+const config = {
+    type: 'line',
+    data: data,
+    options: {
+        responsive: true,
+        scales: {
+            x: {
+                type: 'category'
+            },
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Secondes' }
+            }
+        }
+    },
+};
+
+const sessionChart = new Chart(
+    document.getElementById('sessionChart'),
+    config
+);
+</script>
+
+<style>
+.dashboard-flex {
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+.dashboard-col {
+    flex: 1 1 0;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(24,49,83,0.08);
+    padding: 32px 24px;
+    min-width: 320px;
+}
+.dashboard-col:first-child {
+    border-right: 2px solid #f0f0f0;
+}
+@media (max-width: 900px) {
+    .dashboard-flex {
+        flex-direction: column;
+        gap: 24px;
+    }
+    .dashboard-col:first-child {
+        border-right: none;
+        border-bottom: 2px solid #f0f0f0;
+    }
+}
+.news-block {
+    background: #f7fafd;
+    border-radius: 18px;
+    margin: 40px auto 0 auto;
+    max-width: 1200px;
+    padding: 32px 36px;
+    box-shadow: 0 4px 16px rgba(24,49,83,0.06);
+}
+.logout-center {
+    display: flex;
+    justify-content: center;
+    margin: 48px 0 0 0;
+}
+</style>
+
+<div class="news-block">
+    <h2>Nouveautés de l'assurance</h2>
+    {% if news %}
+        <ul>
+        {% for n in news %}
+            <li>
+                {{ n.titre }}
+                <a href="{{ n.lien }}" target="_blank" style="margin-left:10px;color:#29a5a9;font-weight:600;">En savoir plus</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <div>Aucune nouveauté pour le moment.</div>
+    {% endif %}
+</div>
+
+{% endblock %}
