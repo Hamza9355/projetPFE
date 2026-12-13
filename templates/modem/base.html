@@ -1,0 +1,140 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#092c46">
+    <meta name="description" content="MODEM — Mouvement des Entreprises du Maroc. Le réseau qui fait avancer les PME marocaines.">
+    <link rel="manifest" href="{% static 'modem/manifest.webmanifest' %}">
+    <link rel="icon" href="{% static 'modem/logo.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'modem/app-icon-192.png' %}">
+    <link rel="stylesheet" href="{% static 'modem/site.css' %}">
+    <title>{% block title %}MODEM — Mouvement des Entreprises du Maroc{% endblock %}</title>
+</head>
+<body>
+<div class="topline"><div class="shell topline-inner"><span>Le réseau qui fait avancer les entreprises marocaines</span><span class="topline-city">Casablanca · Maroc</span></div></div>
+<header class="site-header">
+    <div class="shell header-inner">
+        <a class="brand" href="{% url 'modem_home' %}" aria-label="MODEM, accueil">
+            <img src="{% static 'modem/logo.png' %}" alt="Logo du Mouvement des Entreprises du Maroc">
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu <span aria-hidden="true">☰</span></button>
+        <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+            <a href="{% url 'modem_home' %}#mouvement">Le mouvement</a>
+            <a href="{% url 'modem_news' %}">Actualités</a>
+            <a href="{% url 'modem_home' %}#services">Nos actions</a>
+            <a href="{% url 'modem_contact' %}">Contact</a>
+            {% if request.user.is_authenticated %}
+                <a class="nav-member" href="{% url 'member_area' %}">Mon espace</a>
+                <form class="nav-logout" method="post" action="{% url 'modem_logout' %}">{% csrf_token %}<button type="submit">Déconnexion</button></form>
+            {% else %}
+                <a class="nav-login" href="{% url 'modem_login' %}">Connexion</a>
+                <a class="button button-small" href="{% url 'membership' %}">Nous rejoindre <span aria-hidden="true">↗</span></a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+<main>
+    {% if messages %}<div class="shell messages">{% for message in messages %}<div class="message message-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+    <div class="shell footer-main">
+        <div class="footer-about">
+            <a href="{% url 'modem_home' %}"><img src="{% static 'modem/logo.png' %}" alt="MODEM"></a>
+            <p>Un mouvement engagé aux côtés de celles et ceux qui entreprennent au Maroc.</p>
+        </div>
+        <div><h3>Explorer</h3><a href="{% url 'modem_home' %}#mouvement">Le mouvement</a><a href="{% url 'modem_news' %}">Actualités</a><a href="{% url 'modem_contact' %}">Nous contacter</a></div>
+        <div><h3>Rejoindre le réseau</h3><a href="{% url 'membership' %}">Devenir adhérent</a><a href="{% url 'member_area' %}">Espace adhérent</a></div>
+        <div><h3>Suivez MODEM</h3><div class="social-links">
+            <a href="https://www.facebook.com/search/top?q=mouvement%20des%20entreprises%20du%20maroc" target="_blank" rel="noopener noreferrer" aria-label="Rechercher MODEM sur Facebook">f</a>
+            <a href="https://www.youtube.com/results?search_query=Mouvement+des+Entreprises+du+Maroc+MODEM" target="_blank" rel="noopener noreferrer" aria-label="Rechercher MODEM sur YouTube">▶</a>
+            <a href="https://www.linkedin.com/search/results/companies/?keywords=MODEM%20Maroc" target="_blank" rel="noopener noreferrer" aria-label="Rechercher MODEM sur LinkedIn">in</a>
+        </div></div>
+    </div>
+    <div class="shell footer-bottom"><span>© {% now "Y" %} MODEM · Mouvement des Entreprises du Maroc</span><a href="{% url 'modem_contact' %}">Nous écrire</a></div>
+</footer>
+<script>
+    const menuButton = document.querySelector(".menu-toggle");
+    const navigation = document.querySelector(".main-nav");
+    menuButton?.addEventListener("click", () => {
+        const expanded = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!expanded));
+        navigation.classList.toggle("is-open", !expanded);
+    });
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("{% url 'service_worker' %}"));
+    }
+    document.querySelectorAll("[data-slot-date]").forEach(dateField => {
+        const form = dateField.closest("form");
+        const slotField = form?.querySelector("[data-slot-select]");
+        if (!slotField) return;
+        const status = document.createElement("small");
+        status.className = "slot-status";
+        status.setAttribute("role", "status");
+        status.setAttribute("aria-live", "polite");
+        slotField.parentElement.append(status);
+        const updateSlots = async () => {
+            const date = dateField.value;
+            const selected = slotField.value;
+            const emptyLabel = date ? "Chargement des créneaux…" : "Sélectionner une date d’abord";
+            slotField.replaceChildren(new Option(emptyLabel, ""));
+            slotField.disabled = true;
+            status.textContent = "";
+            if (!date) return;
+            try {
+                const url = new URL("{% url 'available_slots' %}", window.location.origin);
+                url.searchParams.set("date", date);
+                const response = await fetch(url, {headers: {"Accept": "application/json"}});
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Impossible de charger les créneaux.");
+                slotField.replaceChildren(new Option("Sélectionner un créneau", ""));
+                data.slots.forEach(slot => slotField.add(new Option(slot.label, slot.value)));
+                if (data.slots.some(slot => slot.value === selected)) slotField.value = selected;
+                slotField.disabled = data.slots.length === 0;
+                status.textContent = data.slots.length ? "" : "Aucun créneau disponible à cette date.";
+            } catch (error) {
+                slotField.replaceChildren(new Option("Créneaux indisponibles", ""));
+                status.textContent = error.message || "Erreur de chargement des créneaux.";
+            }
+        };
+        dateField.addEventListener("change", updateSlots);
+        if (dateField.value) updateSlots();
+        else slotField.disabled = true;
+    });
+    const newsSearch = document.querySelector("#news-search");
+    if (newsSearch) {
+        const cards = [...document.querySelectorAll(".news-grid-wide .news-card")];
+        const filterButtons = [...document.querySelectorAll("[data-news-source]")];
+        const results = document.querySelector("#news-results");
+        const noResults = document.querySelector("#news-no-results");
+        let activeSource = "all";
+        const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const filterNews = () => {
+            const query = normalize(newsSearch.value.trim());
+            let visible = 0;
+            cards.forEach(card => {
+                const matchesSource = activeSource === "all" || card.dataset.source === activeSource;
+                const matchesQuery = normalize(card.dataset.search || "").includes(query);
+                card.hidden = !matchesSource || !matchesQuery;
+                if (!card.hidden) visible += 1;
+            });
+            results.textContent = `${visible} article${visible === 1 ? "" : "s"} affiché${visible === 1 ? "" : "s"} sur ${cards.length}.`;
+            noResults.hidden = visible > 0;
+        };
+        newsSearch.addEventListener("input", filterNews);
+        filterButtons.forEach(button => button.addEventListener("click", () => {
+            activeSource = button.dataset.newsSource;
+            filterButtons.forEach(item => {
+                item.setAttribute("aria-pressed", String(item === button));
+                item.classList.toggle("is-active", item === button);
+            });
+            filterNews();
+        }));
+        filterNews();
+    }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

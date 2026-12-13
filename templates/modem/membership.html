@@ -1,0 +1,25 @@
+{% extends "modem/base.html" %}
+{% block title %}Adhérer au MODEM | Entreprises du Maroc{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-short"><div class="shell"><span class="eyebrow eyebrow-light"><i></i> REJOINDRE LE MOUVEMENT</span><h1>Faisons grandir<br><em>votre réseau.</em></h1><p>Créez votre compte entreprise et l’équipe MODEM reviendra vers vous pour finaliser votre adhésion.</p></div></section>
+<section class="section-pad form-section"><div class="shell form-layout">
+    <aside class="form-aside"><span class="eyebrow"><i></i> BIENVENUE CHEZ MODEM</span><h2>Un réseau.<br>De nouvelles<br><em>possibilités.</em></h2><p>Votre demande nous permet de mieux connaître votre entreprise et de préparer un premier échange adapté.</p><div class="aside-note"><span>01</span><p>Compte adhérent créé dès l’envoi du formulaire.</p></div><div class="aside-note"><span>02</span><p>Votre cotisation sera confirmée avec notre équipe.</p></div></aside>
+    <div class="form-card"><div class="form-card-heading"><span class="form-step">VOTRE DEMANDE · 1/1</span><h2>Demande d’adhésion</h2><p>Les champs marqués d’un astérisque sont obligatoires.</p></div>
+        <form method="post" class="site-form">{% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">{% for field in form %}
+                <div class="field{% if field.name == 'appointment_date' or field.name == 'appointment_slot' %} appointment-field{% endif %}{% if field.name == 'appointment_date' %} field-section-start{% endif %}">
+                    {% if field.name == 'appointment_date' %}<div class="form-section-label">PRENDRE UN RENDEZ-VOUS <span>Facultatif</span></div>{% endif %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span>*</span>{% endif %}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+            {% endfor %}</div>
+            <p class="form-privacy">En envoyant ce formulaire, vous autorisez MODEM à utiliser ces informations pour traiter votre demande d’adhésion.</p>
+            <button class="button button-accent form-submit" type="submit">Créer mon compte et envoyer <span>↗</span></button>
+            <p class="form-alternate">Déjà membre ? <a href="{% url 'modem_login' %}">Connectez-vous</a></p>
+        </form>
+    </div>
+</div></section>
+{% endblock %}

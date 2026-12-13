@@ -1,0 +1,64 @@
+{% extends "modem/base.html" %}
+{% load static %}
+{% block title %}MODEM | Entreprendre, grandir, agir ensemble{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-shape hero-shape-one"></div><div class="hero-shape hero-shape-two"></div>
+    <div class="shell hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow eyebrow-light"><i></i> MOUVEMENT DES ENTREPRISES DU MAROC</span>
+            <h1>Ensemble,<br>faisons grandir<br><em>l’entreprise marocaine.</em></h1>
+            <p>MODEM rassemble les entrepreneuses et entrepreneurs pour créer des opportunités, partager les idées et faire entendre la voix des PME.</p>
+            <div class="hero-actions"><a class="button button-accent" href="{% url 'membership' %}">Rejoindre le mouvement <span>↗</span></a><a class="text-link-light" href="#mouvement">Découvrir MODEM <span>↓</span></a></div>
+            <div class="hero-note"><span class="note-mark">✳</span><span>Un réseau d’entrepreneurs<br>au service de l’économie du Maroc</span></div>
+        </div>
+        <div class="hero-media">
+            <div class="hero-media-frame">
+                <video controls playsinline preload="metadata" poster="{% static 'modem/logo.png' %}" aria-label="Vidéo de présentation du MODEM">
+                    <source src="{% static 'modem/presentation.mp4' %}" type="video/mp4">
+                    Votre navigateur ne prend pas en charge la lecture vidéo.
+                </video>
+                <div class="video-caption"><span class="video-dot"></span> À LA RENCONTRE DU MODEM <span>Présentation</span></div>
+            </div>
+            <div class="hero-stamp"><span>ENTREPRENDRE</span><strong>MAROC</strong><span>ENSEMBLE</span></div>
+        </div>
+    </div>
+    <div class="hero-bottom shell"><span>01 — UN MOUVEMENT POUR L’ACTION</span><span>CASABLANCA · RABAT · TOUT LE MAROC</span></div>
+</section>
+
+<section class="intro-section section-pad" id="mouvement">
+    <div class="shell intro-grid">
+        <div><span class="eyebrow"><i></i> QUI SOMMES-NOUS ?</span><h2>Les idées avancent<br>mieux <em>ensemble.</em></h2></div>
+        <div class="intro-text"><p class="lead">Le MODEM, Mouvement des Entreprises du Maroc, est un réseau de proximité qui connecte les entreprises et porte leurs ambitions.</p><p>Nous créons des passerelles entre les acteurs économiques, encourageons les échanges concrets entre membres et contribuons au développement d’un tissu entrepreneurial marocain plus fort.</p><a class="text-link" href="{% url 'membership' %}">Prendre part au mouvement <span>↗</span></a></div>
+    </div>
+</section>
+
+<section class="action-section section-pad" id="services">
+    <div class="shell">
+        <div class="section-heading"><div><span class="eyebrow"><i></i> FAIRE RÉSEAU, CONCRÈTEMENT</span><h2>Des connexions qui<br><em>font avancer.</em></h2></div><p>Du premier échange aux opportunités d’affaires, MODEM rapproche les compétences et les projets.</p></div>
+        <div class="action-grid">
+            <article class="action-card"><span class="action-index">01</span><span class="action-icon">↗</span><h3>Rencontrer &amp; échanger</h3><p>Des rendez-vous pour partager vos enjeux et rencontrer les bons interlocuteurs.</p><a href="{% url 'modem_contact' %}">Prendre rendez-vous <span>↗</span></a></article>
+            <article class="action-card action-card-highlight"><span class="action-index">02</span><span class="action-icon">⌘</span><h3>Créer des opportunités</h3><p>Un espace B2B pour appels d’offres, demandes de devis, recrutement et partenariats.</p><a href="{% url 'member_area' %}">Découvrir l’espace membre <span>↗</span></a></article>
+            <article class="action-card"><span class="action-index">03</span><span class="action-icon">◎</span><h3>Suivre l’économie</h3><p>Une veille dédiée aux PME et à l’actualité économique du Maroc.</p><a href="{% url 'modem_news' %}">Lire les actualités <span>↗</span></a></article>
+        </div>
+    </div>
+</section>
+
+<section class="news-section section-pad">
+    <div class="shell">
+        <div class="section-heading news-heading"><div><span class="eyebrow"><i></i> LE FIL ÉCONOMIQUE</span><h2>Les nouvelles<br><em>qui comptent.</em></h2></div><a class="text-link" href="{% url 'modem_news' %}">Toute l’actualité <span>↗</span></a></div>
+        {% if articles %}
+            <div class="news-grid">
+                {% for article in articles %}
+                    <article class="news-card"><div class="news-meta"><span>{{ article.source }}</span><span>{{ article.published_at|date:"d/m/Y"|default:"À la une" }}</span></div><h3>{{ article.title }}</h3>{% if article.summary %}<p>{{ article.summary|truncatechars:170 }}</p>{% endif %}<a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">Lire l’article chez {{ article.source }} <span>↗</span></a></article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="news-empty"><span class="empty-spark">✳</span><div><h3>La veille MODEM se prépare.</h3><p>En attendant les prochaines publications, retrouvez les médias qui suivent l’économie et les entreprises au Maroc.</p></div></div>
+        {% endif %}
+        <div class="press-row"><span class="press-label">NOS SOURCES DE VEILLE</span>{% for source in press_links %}<a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.name }} <span>↗</span></a>{% endfor %}</div>
+    </div>
+</section>
+
+<section class="join-band"><div class="shell join-inner"><div><span class="eyebrow eyebrow-light"><i></i> LE RÉSEAU EST PLUS FORT AVEC VOUS</span><h2>Votre prochain partenariat<br>commence ici.</h2></div><a class="button button-white" href="{% url 'membership' %}">Demander à adhérer <span>↗</span></a></div></section>
+{% endblock %}

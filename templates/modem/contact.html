@@ -1,0 +1,21 @@
+{% extends "modem/base.html" %}
+{% block title %}Contact & rendez-vous | MODEM{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-short"><div class="shell"><span class="eyebrow eyebrow-light"><i></i> PARLONS DE VOTRE PROJET</span><h1>Un échange peut<br><em>tout déclencher.</em></h1><p>Présentez-nous votre besoin et choisissez un créneau. Nous vous confirmerons le rendez-vous par e-mail ou téléphone.</p></div></section>
+<section class="section-pad form-section"><div class="shell form-layout">
+    <aside class="form-aside"><span class="eyebrow"><i></i> PRENONS CONTACT</span><h2>À l’écoute<br>des entreprises<br><em>du Maroc.</em></h2><p>Adhésion, partenariat, mise en réseau ou question générale : l’équipe MODEM est là pour vous orienter.</p><div class="aside-note"><span>⌖</span><p>Choisissez un créneau de 30 minutes. Votre demande sera confirmée par l’équipe.</p></div></aside>
+    <div class="form-card"><div class="form-card-heading"><span class="form-step">NOUS VOUS RÉPONDONS</span><h2>Votre demande</h2><p>Les créneaux déjà réservés ne peuvent pas être sélectionnés.</p></div>
+        <form method="post" class="site-form">{% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">{% for field in form %}
+                <div class="field{% if field.name == 'date' %} field-section-start{% endif %}{% if field.name == 'date' or field.name == 'slot' %} appointment-field{% endif %}">
+                    {% if field.name == 'date' %}<div class="form-section-label">VOTRE RENDEZ-VOUS <span>30 min</span></div>{% endif %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span>*</span>{% endif %}</label>{{ field }}
+                    {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+            {% endfor %}</div>
+            <button class="button button-accent form-submit" type="submit">Envoyer ma demande <span>↗</span></button>
+        </form>
+    </div>
+</div></section>
+{% endblock %}

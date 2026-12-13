@@ -1,0 +1,24 @@
+{% extends "modem/base.html" %}
+{% block title %}Actualités économiques du Maroc | MODEM{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="shell"><span class="eyebrow eyebrow-light"><i></i> LA VEILLE DU MODEM</span><h1>L’actualité qui<br><em>fait bouger l’économie.</em></h1><p>Une sélection d’articles consacrés aux PME, aux entreprises et à l’économie marocaine.</p></div></section>
+<section class="section-pad"><div class="shell">
+    {% if articles %}
+        <div class="news-toolbar">
+            <label class="news-search-label" for="news-search">RECHERCHER DANS LE FIL</label>
+            <input id="news-search" type="search" placeholder="PME, financement, emploi…" autocomplete="off">
+            <div class="news-filters" role="group" aria-label="Filtrer par média">
+                <button class="news-filter is-active" type="button" data-news-source="all" aria-pressed="true">Tous les médias</button>
+                <button class="news-filter" type="button" data-news-source="medias24" aria-pressed="false">Medias24</button>
+                <button class="news-filter" type="button" data-news-source="challenge" aria-pressed="false">Challenge</button>
+            </div>
+            <p class="news-results" id="news-results" role="status" aria-live="polite"></p>
+        </div>
+        <div class="news-grid news-grid-wide">{% for article in articles %}<article class="news-card" data-source="{{ article.source|slugify }}" data-search="{{ article.title }} {{ article.summary }}"><div class="news-meta"><span>{{ article.source }}</span><span>{{ article.published_at|date:"d/m/Y"|default:"À la une" }}</span></div><h3>{{ article.title }}</h3>{% if article.summary %}<p>{{ article.summary|truncatechars:220 }}</p>{% endif %}<a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">Lire l’article à la source <span>↗</span></a></article>{% endfor %}</div>
+        <div class="news-no-results" id="news-no-results" hidden><span>✳</span><p>Aucun article ne correspond à ces critères. Essayez un autre mot-clé ou un autre média.</p></div>
+    {% else %}
+        <div class="news-empty"><span class="empty-spark">✳</span><div><h2>Les articles arrivent bientôt.</h2><p>La veille automatique n’a pas encore importé d’article. Retrouvez dès maintenant les sources d’actualité économique suivies par MODEM.</p></div></div>
+    {% endif %}
+    <div class="press-cards">{% for source in press_links %}<a href="{{ source.url }}" target="_blank" rel="noopener noreferrer"><span>{{ source.tag }}</span><strong>{{ source.name }}</strong><b>Visiter le média ↗</b></a>{% endfor %}</div>
+</div></section>
+{% endblock %}

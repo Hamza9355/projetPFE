@@ -12,4 +12,7 @@ media/
 staticfiles/
 *.log
 Thumbs.db
+/modem-mobile/expo-go-qr.png
+/modem-mobile/.claude/
+/modem-mobile/AGENTS.md
 traitement/traitement/trocr_utils.py

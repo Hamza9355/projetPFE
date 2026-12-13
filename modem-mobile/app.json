@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "MODEM Maroc",
+    "slug": "modem-maroc",
+    "version": "1.0.0",
+    "scheme": "modem",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ma.modem.association",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "MODEM se connecte au site de l’association sur le réseau Wi-Fi local pendant le test avec Expo Go.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}

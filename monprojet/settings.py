@@ -9,8 +9,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # 🚨 Mode debug (True pour développement, False en production)
 DEBUG = True
 
-# 🌝 Hôtes autorisés (à modifier si tu passes en production)
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+# Hôtes autorisés : ajoutez l'adresse locale du PC pour tester depuis un mobile.
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        'localhost,127.0.0.1',
+    ).split(',')
+    if host.strip()
+]
 
 # 🔝 Clé secrète (définir DJANGO_SECRET_KEY en production)
 SECRET_KEY = os.environ.get(
@@ -27,6 +34,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'traitement',  # Ton app perso
+    'app',
     
 ]
 
@@ -75,7 +83,7 @@ DATABASES = {
 
 # 🌝 Internationalisation
 LANGUAGE_CODE = 'fr-fr'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Casablanca'
 USE_I18N = True
 USE_TZ = True
 
@@ -111,6 +119,7 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+MODEM_PAYMENT_URL = os.environ.get('MODEM_PAYMENT_URL', '')
 
 # Validation des mots de passe
 AUTH_PASSWORD_VALIDATORS = [

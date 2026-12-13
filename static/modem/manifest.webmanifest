@@ -1,0 +1,25 @@
+{
+  "name": "MODEM — Mouvement des Entreprises du Maroc",
+  "short_name": "MODEM",
+  "description": "Le réseau qui fait avancer les entreprises marocaines.",
+  "lang": "fr-MA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#092c46",
+  "icons": [
+    {
+      "src": "/static/modem/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/modem/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
